@@ -22,7 +22,7 @@ from importlib import metadata
 from typing import Any, Callable, Dict, List, Optional
 
 from fastapi import FastAPI
-from fastapi.responses import ORJSONResponse
+from .utils.json_utils import JSONResponse
 
 from . import context as kserve_context
 from . import logging
@@ -229,7 +229,7 @@ app = FastAPI(
     version=metadata.version("kserve"),
     docs_url="/docs" if args.enable_docs_url else None,
     redoc_url=None,
-    default_response_class=ORJSONResponse,
+    default_response_class=JSONResponse,
 )
 
 

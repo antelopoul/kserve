@@ -337,7 +337,7 @@ class TestDataPlaneCloudEvent:
             await dataplane_with_ce_model.infer(self.MODEL_NAME, infer_request, headers)
 
         error_regex = re.compile(
-            "Failed to decode or parse binary json cloudevent: unexpected end of data:*"
+            "Failed to decode or parse binary json cloudevent: .+"
         )
         assert error_regex.match(err.value.reason) is not None
 

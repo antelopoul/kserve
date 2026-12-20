@@ -16,7 +16,6 @@ import json
 
 import numpy as np
 import pytest
-from orjson import orjson
 
 from kserve import InferRequest, InferInput, InferResponse, InferOutput
 from kserve.errors import InvalidInput
@@ -35,6 +34,7 @@ from kserve.protocol.rest.v2_datamodels import (
     RequestInput,
     RequestOutput,
 )
+from kserve.utils import json_utils
 
 
 class TestInferRequest:
@@ -409,7 +409,7 @@ class TestInferRequest:
         infer_request_bytes, json_length = infer_request.to_rest()
         assert infer_request_bytes is not None
         assert json_length > 0
-        infer_request_dict = orjson.loads(infer_request_bytes[:json_length])
+        infer_request_dict = json_utils.loads(infer_request_bytes[:json_length])
         assert infer_request_dict["parameters"]["request_param1"] == "request_value1"
         assert infer_request_dict["inputs"][0]["parameters"]["param1"] == "value1"
 

@@ -18,7 +18,6 @@ from inspect import iscoroutinefunction
 from typing import Dict, Optional, Tuple, Union, cast
 
 import cloudevents.exceptions as ce
-import orjson
 from cloudevents.http import CloudEvent, from_http
 from cloudevents.sdk.converters.util import has_binary_headers
 from grpc import RpcError
@@ -32,6 +31,7 @@ from ..logging import logger
 from ..model import BaseKServeModel, InferenceModel, InferenceVerb
 from ..predictor_config import PredictorConfig
 from ..model_repository import ModelRepository
+from ..utils import json_utils
 from ..utils.inference_client_factory import InferenceClientFactory
 from ..utils.utils import create_response_cloudevent, is_structured_cloudevent
 from .. import context as kserve_context
@@ -356,8 +356,8 @@ class DataPlane:
                 return body, attributes
         if type(body) is bytes:
             try:
-                body = orjson.loads(body)
-            except orjson.JSONDecodeError as e:
+                body = json_utils.loads(body)
+            except ValueError as e:
                 raise InvalidInput(f"Unrecognized request format: {e}")
 
         decoded_body, attributes = self.decode_cloudevent(body)
@@ -372,8 +372,8 @@ class DataPlane:
             attributes = body._get_attributes()
             decoded_body = body.get_data()
             try:
-                decoded_body = orjson.loads(decoded_body.decode("UTF-8"))
-            except (orjson.JSONDecodeError, UnicodeDecodeError) as e:
+                decoded_body = json_utils.loads(decoded_body.decode("UTF-8"))
+            except ValueError as e:
                 # If decoding or parsing failed, check if it was supposed to be JSON UTF-8
                 if "content-type" in body._attributes and (
                     body._attributes["content-type"] == "application/cloudevents+json"

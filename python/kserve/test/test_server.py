@@ -1111,7 +1111,7 @@ class TestTFHttpServerCloudEvent:
 
         assert resp.status_code == 400
         error_regex = re.compile(
-            "Failed to decode or parse binary json cloudevent: unexpected end of data:*"
+            "Failed to decode or parse binary json cloudevent: .+"
         )
         response = json.loads(resp.content)
         assert error_regex.match(response["error"]) is not None

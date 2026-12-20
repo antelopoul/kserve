@@ -16,7 +16,6 @@ import struct
 from typing import Optional, List, Dict, Union, Tuple
 
 import numpy as np
-import orjson
 import pandas as pd
 import uuid
 from google.protobuf.internal.containers import MessageMap
@@ -24,6 +23,7 @@ from google.protobuf.internal.containers import MessageMap
 from .rest.v2_datamodels import InferenceRequest
 from ..constants.constants import GRPC_CONTENT_DATATYPE_MAPPINGS
 from ..errors import InvalidInput, InferenceError
+from ..utils import json_utils
 from ..protocol.grpc.grpc_predict_v2_pb2 import (
     ModelInferRequest,
     InferTensorContents,
@@ -608,8 +608,8 @@ class InferRequest:
         """
         json_bytes = req_bytes[:json_length]
         try:
-            infer_req_dict = orjson.loads(json_bytes)
-        except orjson.JSONDecodeError as e:
+            infer_req_dict = json_utils.loads(json_bytes)
+        except ValueError as e:
             raise InvalidInput(f"Unrecognized request format: {e}")
         infer_inputs = []
         # Read the raw binary inputs appended after json
@@ -781,7 +781,7 @@ class InferRequest:
             res["parameters"] = to_http_parameters(self.parameters)
 
         if len(raw_inputs) != 0:
-            infer_response_bytes = orjson.dumps(res)
+            infer_response_bytes = json_utils.dumps(res)
             json_length = len(infer_response_bytes)
             infer_response_bytes = b"".join([infer_response_bytes] + raw_inputs)
             return infer_response_bytes, json_length
@@ -1287,8 +1287,8 @@ class InferResponse:
         # any appended binary data after the json.
         json_bytes = res_bytes[:json_length]
         try:
-            infer_res_dict = orjson.loads(json_bytes)
-        except orjson.JSONDecodeError as e:
+            infer_res_dict = json_utils.loads(json_bytes)
+        except ValueError as e:
             raise InvalidInput(f"Unrecognized request format: {e}")
         model_name = infer_res_dict["model_name"]
         model_version = infer_res_dict.get("model_version", None)
@@ -1398,7 +1398,7 @@ class InferResponse:
             res["parameters"] = to_http_parameters(self.parameters)
 
         if len(raw_outputs) != 0:
-            infer_response_bytes = orjson.dumps(res)
+            infer_response_bytes = json_utils.dumps(res)
             json_length = len(infer_response_bytes)
             infer_response_bytes = b"".join([infer_response_bytes] + raw_outputs)
             return infer_response_bytes, json_length

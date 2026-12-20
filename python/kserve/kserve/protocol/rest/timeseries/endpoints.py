@@ -13,7 +13,6 @@
 # limitations under the License.
 
 from fastapi import APIRouter, FastAPI, Request, Response
-from fastapi.responses import ORJSONResponse
 
 from kserve.protocol.rest.timeseries.dataplane import TimeSeriesDataPlane
 from kserve.protocol.rest.timeseries.types import (
@@ -22,6 +21,7 @@ from kserve.protocol.rest.timeseries.types import (
 )
 
 from kserve.logging import logger
+from kserve.utils.json_utils import JSONResponse
 
 
 class TimeSeriesEndpoints:
@@ -40,7 +40,7 @@ class TimeSeriesEndpoints:
             response,
         )
         if isinstance(forecast_response, ErrorResponse):
-            return ORJSONResponse(
+            return JSONResponse(
                 content=forecast_response.model_dump(),
                 status_code=int(forecast_response.error.code),
             )
