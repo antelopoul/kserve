@@ -32,6 +32,11 @@ dev = [
     "black[colorama]>=26.3.1,<27",
 ]
 
+[tool.uv]
+# autogluon-timeseries declares orjson but no autogluon-{core,common,features,tabular,timeseries} 1.5.0
+# code imports it. Excluded because of CVE-2026-120505 and CVE-2026-120506, which have no fix.
+override-dependencies = ["orjson ; sys_platform == 'never'"]
+
 [tool.uv.sources]
 kserve = { path = "../kserve", editable = false }
 kserve-storage = { path = "../storage", editable = false }
